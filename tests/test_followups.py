@@ -35,6 +35,7 @@ def emailed(company: str = "Blueprint", contact: str = "Pranav Seelam", **more: 
         "status": LeadStatus.CONTACTED,
         "sent_at": SENT,
         "sent_to": f"{contact.split()[0].lower()}@{company.lower()}.io",
+        "team": "the Data Platform team",
     }
     return Lead.model_validate({**data, **more})
 
@@ -109,11 +110,11 @@ def test_nobody_gets_a_third_or_one_after_replying_or_being_skipped() -> None:
 
 
 def test_the_follow_up_names_them_the_company_and_the_first_email() -> None:
-    first = followup_body(emailed())
+    first = followup_body(emailed(team=""))
     assert first.startswith("Hi Pranav,\n\nFollowing up again")
     assert "internship at Blueprint" in first and first.endswith("Aarav")
 
-    last = followup_body(emailed(followups=[SENT + timedelta(days=5)]))
+    last = followup_body(emailed(team="", followups=[SENT + timedelta(days=5)]))
     assert last.startswith("Hi Pranav,\n\nFollowing up again") and "Blueprint" in last
 
 
@@ -333,8 +334,8 @@ def test_two_follow_ups_five_days_apart_then_it_stops(
         run_followups(settings, quiet, now=SENT + timedelta(days=day))
 
     assert [message.get_content().split("\n")[2][:22] for message in outbox] == [
-        "Following up again on ",
-        "Following up again on ",
+        "Following up on my not",
+        "Following up on my not",
     ]
     final = run_followups(settings, quiet, now=SENT + timedelta(days=40))
     assert final.sent == [] and final.finished == 1
@@ -414,3 +415,14 @@ def test_an_email_sent_to_another_companys_address_is_not_followed_up(
     assert [item.company for item in report.sent] == ["Veeda"] and len(outbox) == 1
     assert report.wrong_address == ["Matthias Petri at Keenable (sent to contact@veeda.io)"]
     assert store.get(keenable.key).followups_stopped == "wrong address"
+
+
+def test_only_big_tech_people_get_follow_ups(
+    settings: Settings, outbox: list[EmailMessage]
+) -> None:
+    founder = emailed("Veeda", "Sanja Fidler", team="")
+    save(settings, emailed(), founder)
+
+    report = run_followups(settings, FakeMailbox(), now=NOW)
+
+    assert [item.company for item in report.sent] == ["Blueprint"] and len(outbox) == 1

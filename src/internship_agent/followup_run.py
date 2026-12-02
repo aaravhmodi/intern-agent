@@ -1,7 +1,7 @@
 """Send the follow-ups that are due, after checking the mailbox for replies.
 
 This is the one place email goes out without a click in the dashboard. It only writes to
-people already emailed from the dashboard, only the fixed follow-up texts, and never to
+big tech people already emailed from the dashboard, only the fixed follow-up texts, and never to
 someone who has written back or whose address bounced. If the mailbox can't be read,
 nothing is sent.
 """
@@ -176,6 +176,8 @@ def run_followups(
                 store.upsert(lead)
             continue
         if not send_due:  # only recording replies and bounces this time
+            continue
+        if not lead.team:  # only big tech people get follow-ups (the user's rule, 2026-12-01)
             continue
         if len(lead.followups) >= len(TEMPLATES):
             report.finished += 1
