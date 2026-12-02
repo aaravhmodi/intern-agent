@@ -256,7 +256,7 @@ flowchart TB
       DASH[dashboard container<br/>FastAPI :8765 + CLI<br/>internship-agent]
       PG[(Postgres<br/>projects db<br/>intern_agent_* tables)]
       N8N[n8n<br/>reply alerts · follow-ups]
-      SYSD[systemd timers<br/>2:00 apply · 7:30/12:00 lead search · 5 auto-send email batches<br/>9:30 PM scrape · 30 min inbox check]
+      SYSD[systemd timers<br/>2:00 apply · 7:30/12:00 lead search · 5 auto-send email batches<br/>9:30 PM scrape · 2 h inbox check]
       BROWSER[Playwright<br/>saved browser profile]
     end
   end
@@ -294,7 +294,7 @@ The server is a MacBook on Tailscale. Docker Compose runs the dashboard at
 | Weekdays 10:00 AM | Email up to 10 of those drafted people a 15-minute coffee-chat ask about their team (no internship), one company at a time, each person once. Meta and Amazon are skipped (their guessed addresses mostly bounce), as is any team not about backend, infrastructure or data. `leads team-send` lists who without `--send` | `scripts/run-team-send.sh` (systemd `internship-team-send`) |
 | 3:30 AM · 9:00 AM · 10:30 AM · 1:00 PM · 3:30 PM | Five email batches from the outreach Gmail (best-guess address format, retrying bounced guesses with the next format and up to 3 people per company; if a batch has fewer founders than its size, it tops up from startups' published shared inboxes, then a hub batch from the others pool): **Europe** 20, **Toronto** 20, **New York** 20, **San Francisco** 20 (10 AM there), then **others** 20, split evenly across Europe, Canada and the USA outside those hubs. 100 a day at most. A lead goes in a hub batch by its location text; Europe is by its region | `scripts/run-email-batch.sh <area>` (systemd `internship-email-batch@<area>`) |
 | 9:30 PM | End of day: skip expired postings → scrape postings → Form D founders → find published emails → refresh opportunity feeds (+ event search on Mondays) → check 10 events → pick hackathons → apply to events marked Interested | `scripts/run-daily-job-scrape.sh` (systemd) |
-| Every 30 min | Record replies and bounces in both inboxes; push new outreach replies | `leads followups --check-only` (systemd `internship-inbox-check`) |
+| Every 2 hours | Record replies and bounces in both inboxes; push new outreach replies | `leads followups --check-only` (systemd `internship-inbox-check`) |
 | Every 30 min | Scan both inboxes into the Job pipeline; push assessments, interviews, offers | Inside the dashboard |
 | Each new email | Push replies to the main inbox | n8n ([`n8n/README.md`](n8n/README.md)) |
 | Weekdays 9:30 AM | Follow-ups to people with no reply after 5 days, at most twice (only with `FOLLOWUPS_ENABLED=true`) | n8n |

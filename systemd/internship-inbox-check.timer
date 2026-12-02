@@ -1,8 +1,8 @@
 [Unit]
-Description=Check both Gmail inboxes every 30 minutes
+Description=Check both Gmail inboxes every 2 hours
 
 [Timer]
-OnCalendar=*:0/30
+OnCalendar=0/2:00
 AccuracySec=1min
 Unit=internship-inbox-check.service
 
